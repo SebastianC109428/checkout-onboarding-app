@@ -13,4 +13,6 @@ export const buildTypeOrmOptions = (config: ConfigService): TypeOrmModuleOptions
   // proyecto real se usarían migraciones.
   synchronize: config.get<string>('DB_SYNC', 'true') === 'true',
   ssl: config.get<string>('DB_SSL', 'false') === 'true' ? { rejectUnauthorized: false } : false,
+  // En Lambda cada contenedor atiende una petición a la vez: pocas conexiones bastan.
+  extra: { max: Number(config.get<string>('DB_POOL_MAX', '10')) },
 });

@@ -3,10 +3,13 @@ dist/
 build/
 coverage/
 cdk.out/
+.lambda/
 .env
 .env.*
 !.env.example
+!.env.*.example
 *.log
 .DS_Store
 .vscode/
 .idea/
+*.tsbuildinfo
