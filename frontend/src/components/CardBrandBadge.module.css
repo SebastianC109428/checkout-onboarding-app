@@ -1,0 +1,21 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 var(--space-2);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.visa {
+  background: #1a1f71;
+  color: #ffffff;
+  font-style: italic;
+}
+
+.mastercard {
+  background: #231f20;
+  color: #ffffff;
+}

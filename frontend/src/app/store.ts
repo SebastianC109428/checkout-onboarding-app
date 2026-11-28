@@ -1,10 +1,12 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import productsReducer from '../features/products/productsSlice';
 import checkoutReducer from '../features/checkout/checkoutSlice';
+import paymentSessionReducer from '../features/checkout/paymentSessionSlice';
 
 const rootReducer = combineReducers({
   products: productsReducer,
   checkout: checkoutReducer,
+  paymentSession: paymentSessionReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

@@ -1,5 +1,7 @@
 import reducer, {
+  backToForm,
   cancelCheckout,
+  submitPaymentDetails,
   initialCheckoutState,
   resetCheckout,
   startCheckout,
@@ -28,5 +30,17 @@ describe('checkoutSlice', () => {
   it('resetCheckout clears everything', () => {
     const inForm = reducer(initialCheckoutState, startCheckout({ productId: 'p1', quantity: 3 }));
     expect(reducer(inForm, resetCheckout())).toEqual(initialCheckoutState);
+  });
+
+  it('submitPaymentDetails stores non-sensitive data and moves to SUMMARY', () => {
+    const details = {
+      customer: { fullName: 'Ana', email: 'a@a.co', phone: '3001234567' },
+      delivery: { address: 'Calle 1', city: 'Cali', region: 'Valle', postalCode: '760001' },
+      card: { brand: 'VISA' as const, last4: '4242', holder: 'Ana' },
+      installments: 2,
+    };
+    const state = reducer(initialCheckoutState, submitPaymentDetails(details));
+    expect(state).toMatchObject({ ...details, step: 'SUMMARY' });
+    expect(reducer(state, backToForm()).step).toBe('FORM');
   });
 });
