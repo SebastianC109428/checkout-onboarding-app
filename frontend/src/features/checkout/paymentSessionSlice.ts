@@ -3,6 +3,7 @@ import { paymentGatewayApi, type Acceptance } from '../../api/paymentGateway';
 import { last4, onlyDigits, detectBrand, parseExpiry } from '../../utils/card';
 import type { CheckoutFormValues } from './checkoutForm';
 import { submitPaymentDetails } from './checkoutSlice';
+import { payTransaction } from './transactionThunks';
 
 /**
  * Datos de pago de la sesión actual. Este slice NO se guarda en localStorage:
@@ -14,6 +15,8 @@ export interface PaymentSessionState {
   cardToken: string | null;
   tokenizing: boolean;
   error: string | null;
+  paying: boolean;
+  payError: string | null;
 }
 
 export const initialPaymentSessionState: PaymentSessionState = {
@@ -22,6 +25,8 @@ export const initialPaymentSessionState: PaymentSessionState = {
   cardToken: null,
   tokenizing: false,
   error: null,
+  paying: false,
+  payError: null,
 };
 
 export const fetchAcceptance = createAsyncThunk('paymentSession/fetchAcceptance', () =>
@@ -93,6 +98,19 @@ const paymentSessionSlice = createSlice({
       .addCase(preparePayment.fulfilled, (state, action) => {
         state.tokenizing = false;
         state.cardToken = action.payload;
+      })
+      .addCase(payTransaction.pending, (state) => {
+        state.paying = true;
+        state.payError = null;
+      })
+      .addCase(payTransaction.fulfilled, (state) => {
+        state.paying = false;
+        // El token de tarjeta es de un solo uso.
+        state.cardToken = null;
+      })
+      .addCase(payTransaction.rejected, (state, action) => {
+        state.paying = false;
+        state.payError = action.payload ?? 'No pudimos procesar el pago.';
       })
       .addCase(preparePayment.rejected, (state) => {
         state.tokenizing = false;

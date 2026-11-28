@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { TransactionStatus } from '../../types';
+import type { Transaction } from '../../types';
 
 /** Pasos del flujo: 1 Producto → 2 Tarjeta/Entrega → 3 Resumen → 4 Estado final → 5 Producto */
 export type CheckoutStep = 'PRODUCT' | 'FORM' | 'SUMMARY' | 'STATUS';
@@ -38,7 +38,9 @@ export interface CheckoutState {
   delivery: DeliveryInfo | null;
   card: CardSummary | null;
   installments: number;
-  transaction: { id: string; status: TransactionStatus } | null;
+  /** Se reutiliza si el cliente reintenta el pago: el backend no cobra dos veces. */
+  idempotencyKey: string | null;
+  transaction: Transaction | null;
 }
 
 export const initialCheckoutState: CheckoutState = {
@@ -49,6 +51,7 @@ export const initialCheckoutState: CheckoutState = {
   delivery: null,
   card: null,
   installments: 1,
+  idempotencyKey: null,
   transaction: null,
 };
 
@@ -63,6 +66,7 @@ const checkoutSlice = createSlice({
       state.step = 'FORM';
       state.productId = action.payload.productId;
       state.quantity = clampQuantity(action.payload.quantity);
+      state.idempotencyKey = null;
       state.transaction = null;
     },
     submitPaymentDetails(
@@ -75,10 +79,19 @@ const checkoutSlice = createSlice({
       }>,
     ) {
       Object.assign(state, action.payload);
+      // Nueva tarjeta = nuevo intento de pago.
+      state.idempotencyKey = null;
       state.step = 'SUMMARY';
     },
     backToForm(state) {
       state.step = 'FORM';
+    },
+    setIdempotencyKey(state, action: PayloadAction<string>) {
+      state.idempotencyKey = action.payload;
+    },
+    transactionUpdated(state, action: PayloadAction<Transaction>) {
+      state.transaction = action.payload;
+      state.step = 'STATUS';
     },
     cancelCheckout(state) {
       state.step = 'PRODUCT';
@@ -89,6 +102,13 @@ const checkoutSlice = createSlice({
   },
 });
 
-export const { startCheckout, submitPaymentDetails, backToForm, cancelCheckout, resetCheckout } =
-  checkoutSlice.actions;
+export const {
+  startCheckout,
+  submitPaymentDetails,
+  backToForm,
+  setIdempotencyKey,
+  transactionUpdated,
+  cancelCheckout,
+  resetCheckout,
+} = checkoutSlice.actions;
 export default checkoutSlice.reducer;
