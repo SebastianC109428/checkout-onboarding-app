@@ -9,9 +9,14 @@ export interface ChargeRequest {
   amountInCents: number;
   currency: 'COP';
   customerEmail: string;
+  /** Token de la tarjeta generado en el frontend (nunca recibimos el número). */
   cardToken: string;
+  /** Token de aceptación de la política de privacidad. */
   acceptanceToken: string;
+  /** Token de aceptación del tratamiento de datos personales. */
+  acceptPersonalAuth: string;
   installments: number;
+  customerIp?: string;
 }
 
 export interface ChargeResult {

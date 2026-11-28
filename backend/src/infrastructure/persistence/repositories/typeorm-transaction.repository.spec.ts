@@ -31,6 +31,7 @@ describe('TypeOrmTransactionRepository', () => {
       findOneBy: jest.fn(),
       findOneByOrFail: jest.fn(),
       merge: jest.fn((target: object, changes: object) => Object.assign(target, changes)),
+      createQueryBuilder: jest.fn(),
     };
     repository = new TypeOrmTransactionRepository(
       ormRepo as unknown as Repository<TransactionOrmEntity>,
@@ -68,5 +69,57 @@ describe('TypeOrmTransactionRepository', () => {
     ormRepo.findOneByOrFail.mockRejectedValue(new Error('not found'));
     const result = await repository.update('x', { status: TransactionStatus.ERROR });
     expect(result._unsafeUnwrapErr().type).toBe('PERSISTENCE_ERROR');
+  });
+
+  it('findByReference returns the transaction or null', async () => {
+    ormRepo.findOneBy.mockResolvedValueOnce(row).mockResolvedValueOnce(null);
+    expect((await repository.findByReference('REF-1'))._unsafeUnwrap()).toEqual(row);
+    expect(ormRepo.findOneBy).toHaveBeenCalledWith({ reference: 'REF-1' });
+    expect((await repository.findByReference('x'))._unsafeUnwrap()).toBeNull();
+  });
+
+  describe('transitionFromPending', () => {
+    const buildQb = (result: object) => {
+      const qb: Record<string, jest.Mock> = {};
+      qb.update = jest.fn(() => qb);
+      qb.set = jest.fn(() => qb);
+      qb.where = jest.fn(() => qb);
+      qb.execute = jest.fn().mockResolvedValue(result);
+      return qb;
+    };
+
+    it('returns true when the PENDING row was updated', async () => {
+      const qb = buildQb({ affected: 1 });
+      ormRepo.createQueryBuilder.mockReturnValue(qb);
+      const result = await repository.transitionFromPending('t1', {
+        status: TransactionStatus.APPROVED,
+        gatewayTransactionId: 'gw-1',
+      });
+      expect(result._unsafeUnwrap()).toBe(true);
+      expect(qb.set).toHaveBeenCalledWith({
+        status: TransactionStatus.APPROVED,
+        gatewayTransactionId: 'gw-1',
+      });
+      expect(qb.where).toHaveBeenCalledWith('id = :id AND status = :pending', {
+        id: 't1',
+        pending: TransactionStatus.PENDING,
+      });
+    });
+
+    it('returns false when the transaction was no longer PENDING', async () => {
+      ormRepo.createQueryBuilder.mockReturnValue(buildQb({ affected: 0 }));
+      const result = await repository.transitionFromPending('t1', {
+        status: TransactionStatus.DECLINED,
+      });
+      expect(result._unsafeUnwrap()).toBe(false);
+    });
+
+    it('treats an undefined affected count as false', async () => {
+      ormRepo.createQueryBuilder.mockReturnValue(buildQb({}));
+      const result = await repository.transitionFromPending('t1', {
+        status: TransactionStatus.ERROR,
+      });
+      expect(result._unsafeUnwrap()).toBe(false);
+    });
   });
 });
