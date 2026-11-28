@@ -20,9 +20,17 @@ const config: Config = {
   moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
   collectCoverageFrom: [
     'src/**/*.(t|j)s',
-    'libs/**/*.(t|j)s',
-    'apps/**/*.(t|j)s',
+    // Arranque y cableado de Nest: se validan con el e2e, no con unit tests.
+    '!src/main.ts',
+    '!src/app.setup.ts',
+    '!src/**/*.module.ts',
+    // Solo declaraciones (decoradores de TypeORM / interfaces).
+    '!src/**/*.orm-entity.ts',
+    '!src/domain/ports/**',
   ],
+  coverageThreshold: {
+    global: { branches: 80, functions: 80, lines: 80, statements: 80 },
+  },
   coverageDirectory: './coverage',
   testEnvironment: 'node',
 };
