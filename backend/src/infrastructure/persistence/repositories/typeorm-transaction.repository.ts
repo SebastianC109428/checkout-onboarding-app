@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ResultAsync } from 'neverthrow';
 import { Repository } from 'typeorm';
-import { Transaction } from '../../../domain/entities/transaction';
+import { Transaction, TransactionStatus } from '../../../domain/entities/transaction';
 import { DomainError } from '../../../domain/errors';
-import { TransactionRepository } from '../../../domain/ports/repositories';
+import { StatusTransition, TransactionRepository } from '../../../domain/ports/repositories';
 import { TransactionOrmEntity } from '../entities/transaction.orm-entity';
 import { toPersistenceError } from '../persistence-error';
 
@@ -45,6 +45,28 @@ export class TypeOrmTransactionRepository implements TransactionRepository {
     return ResultAsync.fromPromise(this.repo.findOneBy({ id }), toPersistenceError).map(
       (row) => (row ? toTransaction(row) : null),
     );
+  }
+
+  findByReference(reference: string): ResultAsync<Transaction | null, DomainError> {
+    return ResultAsync.fromPromise(
+      this.repo.findOneBy({ reference }),
+      toPersistenceError,
+    ).map((row) => (row ? toTransaction(row) : null));
+  }
+
+  transitionFromPending(
+    id: string,
+    transition: StatusTransition,
+  ): ResultAsync<boolean, DomainError> {
+    return ResultAsync.fromPromise(
+      this.repo
+        .createQueryBuilder()
+        .update(TransactionOrmEntity)
+        .set({ ...transition })
+        .where('id = :id AND status = :pending', { id, pending: TransactionStatus.PENDING })
+        .execute(),
+      toPersistenceError,
+    ).map((result) => (result.affected ?? 0) > 0);
   }
 
   update(id: string, changes: Partial<Transaction>): ResultAsync<Transaction, DomainError> {
