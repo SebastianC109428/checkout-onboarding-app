@@ -37,6 +37,7 @@ export interface CheckoutState {
   customer: CustomerInfo | null;
   delivery: DeliveryInfo | null;
   card: CardSummary | null;
+  installments: number;
   transaction: { id: string; status: TransactionStatus } | null;
 }
 
@@ -47,6 +48,7 @@ export const initialCheckoutState: CheckoutState = {
   customer: null,
   delivery: null,
   card: null,
+  installments: 1,
   transaction: null,
 };
 
@@ -63,6 +65,21 @@ const checkoutSlice = createSlice({
       state.quantity = clampQuantity(action.payload.quantity);
       state.transaction = null;
     },
+    submitPaymentDetails(
+      state,
+      action: PayloadAction<{
+        customer: CustomerInfo;
+        delivery: DeliveryInfo;
+        card: CardSummary;
+        installments: number;
+      }>,
+    ) {
+      Object.assign(state, action.payload);
+      state.step = 'SUMMARY';
+    },
+    backToForm(state) {
+      state.step = 'FORM';
+    },
     cancelCheckout(state) {
       state.step = 'PRODUCT';
     },
@@ -72,5 +89,6 @@ const checkoutSlice = createSlice({
   },
 });
 
-export const { startCheckout, cancelCheckout, resetCheckout } = checkoutSlice.actions;
+export const { startCheckout, submitPaymentDetails, backToForm, cancelCheckout, resetCheckout } =
+  checkoutSlice.actions;
 export default checkoutSlice.reducer;
