@@ -13,7 +13,7 @@ describe('productsSlice', () => {
     const promise = store.dispatch(fetchProducts());
     expect(store.getState().products.status).toBe('loading');
     await promise;
-    expect(store.getState().products).toEqual({
+    expect(store.getState().products).toMatchObject({
       items: [aProduct()],
       status: 'succeeded',
       error: null,

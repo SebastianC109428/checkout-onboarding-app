@@ -1,16 +1,28 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { backendApi } from '../../api/backend';
-import type { Product } from '../../types';
+import type { Fees, Product } from '../../types';
+
+type LoadStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
 export interface ProductsState {
   items: Product[];
-  status: 'idle' | 'loading' | 'succeeded' | 'failed';
+  status: LoadStatus;
   error: string | null;
+  fees: Fees | null;
+  feesStatus: LoadStatus;
 }
 
-export const initialProductsState: ProductsState = { items: [], status: 'idle', error: null };
+export const initialProductsState: ProductsState = {
+  items: [],
+  status: 'idle',
+  error: null,
+  fees: null,
+  feesStatus: 'idle',
+};
 
 export const fetchProducts = createAsyncThunk('products/fetch', () => backendApi.getProducts());
+
+export const fetchFees = createAsyncThunk('products/fetchFees', () => backendApi.getFees());
 
 const productsSlice = createSlice({
   name: 'products',
@@ -29,6 +41,16 @@ const productsSlice = createSlice({
       .addCase(fetchProducts.rejected, (state, action) => {
         state.status = 'failed';
         state.error = action.error.message || 'No pudimos cargar los productos';
+      })
+      .addCase(fetchFees.pending, (state) => {
+        state.feesStatus = 'loading';
+      })
+      .addCase(fetchFees.fulfilled, (state, action) => {
+        state.feesStatus = 'succeeded';
+        state.fees = action.payload;
+      })
+      .addCase(fetchFees.rejected, (state) => {
+        state.feesStatus = 'failed';
       });
   },
 });
