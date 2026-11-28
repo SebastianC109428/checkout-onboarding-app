@@ -1,6 +1,6 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { Fees } from '../../../domain/services/pricing';
+import type { Fees } from '../../../domain/services/pricing';
 import { FeesResponse } from './dto/responses';
 
 export const FEES = Symbol('FEES');
