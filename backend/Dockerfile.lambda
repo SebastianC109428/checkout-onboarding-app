@@ -1,0 +1,14 @@
+# Imagen de la API para AWS Lambda (contenedor).
+FROM public.ecr.aws/lambda/nodejs:24 AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM public.ecr.aws/lambda/nodejs:24
+WORKDIR ${LAMBDA_TASK_ROOT}
+COPY --from=build /app/package.json ./
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+CMD ["dist/lambda.handler"]

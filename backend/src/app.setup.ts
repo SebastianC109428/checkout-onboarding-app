@@ -1,10 +1,16 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { originVerifyMiddleware } from './interfaces/http/origin-verify.middleware';
 
-/** Configuración HTTP compartida (servidor local y, más adelante, Lambda). */
+/** Configuración HTTP compartida por el servidor local (main.ts) y AWS Lambda (lambda.ts). */
 export function setupApp(app: INestApplication): void {
   const config = app.get(ConfigService);
+
+  // Detrás de CloudFront: la IP real del cliente viene en X-Forwarded-For.
+  app.getHttpAdapter().getInstance().set('trust proxy', true);
+  // En AWS solo se aceptan peticiones que llegan a través de CloudFront.
+  app.use(originVerifyMiddleware(config.get<string>('ORIGIN_VERIFY_SECRET')));
 
   app.setGlobalPrefix('api');
   app.enableCors({

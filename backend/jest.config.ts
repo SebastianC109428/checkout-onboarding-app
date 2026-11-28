@@ -22,6 +22,7 @@ const config: Config = {
     'src/**/*.(t|j)s',
     // Arranque y cableado de Nest: se validan con el e2e, no con unit tests.
     '!src/main.ts',
+    '!src/lambda.ts',
     '!src/app.setup.ts',
     '!src/**/*.module.ts',
     // Solo declaraciones (decoradores de TypeORM / interfaces).

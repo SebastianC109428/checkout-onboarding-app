@@ -1,0 +1,20 @@
+{
+  "name": "checkout-infra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Infraestructura como código (AWS CDK) de la app de checkout",
+  "scripts": {
+    "synth": "cdk synth",
+    "deploy": "cdk deploy",
+    "destroy": "cdk destroy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
