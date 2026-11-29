@@ -52,7 +52,7 @@ describe('TypeOrmDeliveryRepository', () => {
   });
 
   it('update merges the changes and saves', async () => {
-    ormRepo.findOneByOrFail.mockResolvedValue({ ...row });
+    ormRepo.findOneByOrFail.mockResolvedValue(structuredClone(row));
     ormRepo.save.mockImplementation((r: DeliveryOrmEntity) => Promise.resolve(r));
     const result = await repository.update('d1', { status: DeliveryStatus.ASSIGNED });
     expect(result._unsafeUnwrap().status).toBe(DeliveryStatus.ASSIGNED);

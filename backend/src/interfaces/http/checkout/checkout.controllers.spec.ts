@@ -11,13 +11,14 @@ import { GetDeliveryUseCase } from '../../../application/use-cases/get-delivery.
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { aCustomer, aDelivery, aTransaction } from '../../../test-utils/fixtures';
 
-const dto = {
+const payload = {
   productId: aTransaction().productId,
   quantity: 1,
   customer: { fullName: 'Ana', email: 'ana@mail.com', phone: '3001234567' },
   delivery: { address: 'Calle 1', city: 'Bogotá', region: 'Cund', postalCode: '110111' },
   payment: { cardToken: 'tok', acceptanceToken: 'a', acceptPersonalAuth: 'b', installments: 1 },
-} as CreateTransactionDto;
+};
+const dto = payload as CreateTransactionDto;
 
 describe('TransactionsController', () => {
   const create = { execute: jest.fn() };
@@ -37,7 +38,7 @@ describe('TransactionsController', () => {
     const response = await controller.create(dto, '::ffff:10.0.0.1', key);
 
     expect(create.execute).toHaveBeenCalledWith({
-      ...dto,
+      ...payload,
       customerIp: '10.0.0.1',
       idempotencyKey: key,
     });
