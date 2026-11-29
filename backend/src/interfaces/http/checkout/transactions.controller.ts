@@ -58,7 +58,11 @@ export class TransactionsController {
     }
     const details = await unwrapOrThrow(
       this.createTransaction.execute({
-        ...dto,
+        productId: dto.productId,
+        quantity: dto.quantity,
+        customer: dto.customer,
+        delivery: dto.delivery,
+        payment: dto.payment,
         customerIp: normalizeIp(ip),
         idempotencyKey,
       }),

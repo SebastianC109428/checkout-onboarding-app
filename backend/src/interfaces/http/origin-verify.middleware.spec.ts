@@ -4,10 +4,11 @@ import { originVerifyMiddleware } from './origin-verify.middleware';
 const run = (secret: string | undefined, headers: Record<string, string> = {}) => {
   const req = { headers } as unknown as Request;
   const json = jest.fn();
-  const res = { status: jest.fn(() => ({ json })) } as unknown as Response;
+  const status = jest.fn(() => ({ json }));
+  const res = { status } as unknown as Response;
   const next = jest.fn() as NextFunction;
   originVerifyMiddleware(secret)(req, res, next);
-  return { res, json, next };
+  return { status, json, next };
 };
 
 describe('originVerifyMiddleware', () => {
@@ -20,9 +21,9 @@ describe('originVerifyMiddleware', () => {
   });
 
   it('rejects requests without the header with 403', () => {
-    const { res, json, next } = run('s3cret');
+    const { status, json, next } = run('s3cret');
     expect(next).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(403);
+    expect(status).toHaveBeenCalledWith(403);
     expect(json).toHaveBeenCalledWith({ statusCode: 403, message: 'Forbidden' });
   });
 

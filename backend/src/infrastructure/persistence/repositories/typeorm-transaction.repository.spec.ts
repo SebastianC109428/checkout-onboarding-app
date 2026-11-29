@@ -53,7 +53,7 @@ describe('TypeOrmTransactionRepository', () => {
   });
 
   it('update merges the changes and saves', async () => {
-    ormRepo.findOneByOrFail.mockResolvedValue({ ...row });
+    ormRepo.findOneByOrFail.mockResolvedValue(structuredClone(row));
     ormRepo.save.mockImplementation((r: TransactionOrmEntity) => Promise.resolve(r));
     const result = await repository.update('t1', {
       status: TransactionStatus.APPROVED,
