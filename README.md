@@ -12,6 +12,8 @@ SPA *mobile first* para comprar un producto pagando con tarjeta de crédito a tr
 
 **Tarjetas de prueba (sandbox):** `4242 4242 4242 4242` → aprobada · `4111 1111 1111 1111` → rechazada. Cualquier fecha futura y CVC de 3 dígitos.
 
+> **Nota:** la API corre en AWS Lambda. Si no ha recibido tráfico en un rato, la **primera petición puede tardar unos segundos** mientras la función arranca (*cold start*); las siguientes responden de inmediato.
+
 ---
 
 ## Flujo de negocio (5 pasos)
